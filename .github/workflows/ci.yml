@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  api-tests:
+    name: API Tests (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        working-directory: apps/api
+        run: uv sync
+      - name: Run pytest
+        working-directory: apps/api
+        env:
+          LLAMAFLOW_MODE: demo
+        run: uv run pytest
+
+  web-tests-and-build:
+    name: Web Tests (Jest) & Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install workspace dependencies
+        run: npm install
+      - name: Run Jest tests
+        run: npm run test:web
+      - name: Build web bundle
+        run: npm run build:web
+
+  eval-regression-gate:
+    name: Eval Regression Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install eval dependencies
+        working-directory: apps/api
+        run: uv sync
+      - name: Run A/B eval regression gate
+        working-directory: apps/api
+        env:
+          LLAMAFLOW_MODE: demo
+        run: uv run python -m evals.run
+
+  docs-build:
+    name: Docusaurus Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install workspace dependencies
+        run: npm install
+      - name: Build Docusaurus site
+        run: npm run build:docs

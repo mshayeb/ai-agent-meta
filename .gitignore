@@ -1,0 +1,33 @@
+# Node & JS
+node_modules/
+dist/
+build/
+.docusaurus/
+.cache/
+coverage/
+*.tsbuildinfo
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.uv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Environment & Local Data
+.env
+.env.local
+.env.*.local
+*.db
+*.sqlite
+*.sqlite3
+packages/evals/reports/*.json
+
+# OS & Editors
+.DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
