@@ -25,18 +25,18 @@
 
 ## Milestone 2: Backend API, FAISS RAG, Multi-Agent Engine & Llama Guard (`apps/api`)
 
-- [ ] **2.1 Python 3.12 Project Setup (`uv`)**
+- [x] **2.1 Python 3.12 Project Setup (`uv`)**
   - Create `apps/api/pyproject.toml` pinned to `requires-python = ">=3.12,<3.13"` with FastAPI, Strawberry GraphQL, `faiss-cpu`, `numpy`, `pydantic`, `httpx`, `uvicorn`, `sse-starlette`, and `pytest`.
   - Initialize `.python-version` (`3.12`) and verify `uv sync` installs cleanly.
-- [ ] **2.2 Dual-Mode Meta Llama Provider**
+- [x] **2.2 Dual-Mode Meta Llama Provider**
   - Implement `LlamaProvider` interface with:
     - `DemoLlamaProvider`: deterministic, zero-key, domain-rich responses tailored per workflow & specialist role with realistic latency/token accounting.
     - `OpenAICompatibleLlamaProvider`: async client supporting Ollama, Llama Stack, Groq, and Together AI endpoints with graceful error reporting.
-- [ ] **2.3 FAISS Vector Store & Token Budgeter**
+- [x] **2.3 FAISS Vector Store & Token Budgeter**
   - Implement local deterministic embedding generator + `FaissKnowledgeStore` (`faiss-cpu` inner-product index).
   - Pre-seed Meta-style engineering knowledge base (`apps/api/app/knowledge/`): ADRs, scalability & caching standards, Gatekeeper rollout checklists, privacy review guidelines, and incident runbooks.
   - Implement `TokenBudgeter` that ranks retrieved chunks by similarity + priority and prunes to fit target context window, returning exact token breakdown for the UI meter.
-- [ ] **2.4 Responsible AI Gate (`Llama Guard`)**
+- [x] **2.4 Responsible AI Gate (`Llama Guard`)**
   - Implement `SafetyGate` supporting pre-execution (input) and post-execution (output) checks:
     - MLCommons hazard taxonomy (`S1`–`S14`) classification.
     - Prompt-injection & jailbreak pattern detection.
@@ -44,20 +44,20 @@
     - Bias/fairness and context-groundedness scoring.
     - Optional live Llama Guard model call when `LLAMAFLOW_MODE=live`.
   - Emit structured `RiskAuditCard` JSON exportable from the API and UI.
-- [ ] **2.5 Multi-Agent DAG Orchestrator**
+- [x] **2.5 Multi-Agent DAG Orchestrator**
   - Implement DAG execution engine supporting the 3 workflows (`pr_review`, `spec_rollout`, `incident_triage`) and `v1` (baseline single-pass) vs `v2` (context-grounded multi-agent parallel DAG) variants.
   - Emit real-time span events (`context_retrieval`, `input_safety_gate`, `specialist_agent`, `synthesizer`, `output_safety_audit`) over SSE (`/api/runs/{run_id}/stream`).
-- [ ] **2.6 GraphQL API & Gatekeeper Rollout Store**
+- [x] **2.6 GraphQL API & Gatekeeper Rollout Store**
   - Implement Strawberry GraphQL schema (`/graphql`) with Relay-style cursor connections (`workflows`, `knowledgeDocs`, `workflowRuns`, `rolloutState`, `evalSnapshots`) and mutations (`createWorkflowRun`, `updateRolloutAllocation`, `triggerRollbackCheck`).
   - Persist runs, telemetry (P50/P95 latency, token cost, safety pass rate), and rollout state in local SQLite (`apps/api/app/storage/`).
   - Implement automated rollback trigger when safety pass rate drops below threshold or P95 latency exceeds SLO.
-- [ ] **2.7 Backend Test Suite (`pytest`)**
+- [x] **2.7 Backend Test Suite (`pytest`)**
   - Unit tests for `TokenBudgeter`, `FaissKnowledgeStore`, `SafetyGate` (including adversarial prompt-injection & PII test cases), `DemoLlamaProvider`, and `RolloutController` auto-rollback.
   - Integration tests for Strawberry GraphQL queries/mutations and FastAPI SSE trace streaming.
 
 **Milestone 2 Verification Gate**
-- [ ] `uv run pytest` in `apps/api` passes 100% with zero failures.
-- [ ] GraphQL schema introspection & end-to-end SSE workflow stream verified locally.
+- [x] `uv run pytest` in `apps/api` passes 100% with zero failures.
+- [x] GraphQL schema introspection & end-to-end SSE workflow stream verified locally.
 
 ---
 
