@@ -1,6 +1,6 @@
 # LlamaFlow — Implementation Tasks & Verification Gates
 
-> **Execution Workflow:** `Plan` (Done) → **`Generate Tasks`** (Current) → `Build & Test` (Milestones 1–5) → `E2E Verify & GitHub Push` (Milestone 6).
+> **Execution Workflow:** `Plan` (Done) → `Generate Tasks` (Done) → `Build & Test` (Milestones 1–5 Done) → **`E2E Verify & GitHub PR Release`** (Milestone 6 Done).
 
 ---
 
@@ -123,18 +123,18 @@
 
 ## Milestone 6: End-to-End Verification, Open-Source Polish & GitHub Release
 
-- [ ] **6.1 Live End-to-End Smoke Verification**
+- [x] **6.1 Live End-to-End Smoke Verification**
   - Start API + Web locally and verify:
     - All 3 workflows execute end-to-end with streaming waterfall traces.
     - `@context` FAISS retrieval populates chunks and updates the token meter.
     - Adversarial prompt-injection / PII input is flagged/blocked by Llama Guard with an Audit Card.
     - Gatekeeper Rollout Lab shifts traffic and triggers automated rollback on simulated regression.
-- [ ] **6.2 Showcase `README.md` & Repo Polish**
+- [x] **6.2 Showcase `README.md` & Repo Polish**
   - Write a recruiter- and engineer-friendly root `README.md` with architecture diagram, Meta OSS stack badges, live benchmark comparison table generated from `packages/evals`, 1-command quickstart, and screenshots/walkthrough.
-- [ ] **6.3 Full CI Verification & GitHub Push**
+- [x] **6.3 Full CI Verification & GitHub Push**
   - Run full verification suite (`pytest`, `Jest`, `evals`, `web build`, `docs build`).
   - Organize clean git history and push to the user's GitHub as a public open-source repository (`gh repo create` or configured remote).
 
 **Milestone 6 Verification Gate**
-- [ ] Every test suite, eval gate, and production build passes after final edits.
-- [ ] Public GitHub repository is pushed and live with passing GitHub Actions CI.
+- [x] Every test suite, eval gate, and production build passes after final edits.
+- [x] Public GitHub repository is pushed and live with passing GitHub Actions CI.
