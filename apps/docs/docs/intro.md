@@ -66,3 +66,8 @@ flowchart LR
 - `GET /health` — Service status, active inference mode (`demo` / `live`), model name, and indexed FAISS document count.
 - `POST /graphql` — Strawberry GraphQL endpoint exposing `workflows`, `knowledgeDocs`, `workflowRuns` (Relay cursor connection), `rolloutStates`, `telemetrySummary`, `evalReport`, `createWorkflowRun`, `updateRolloutAllocation`, and `triggerRollbackCheck`.
 - `POST /api/runs/stream` — Streams real-time `span` events and final `completed` `WorkflowRun` payload over Server-Sent Events (SSE).
+
+## Verified Results
+
+- **A/B Eval CI Gate (`packages/evals`)**: `v2` achieves **`0.970` quality** (vs `0.640` `v1`), **`0.980` groundedness** (vs `0.520`), **`100%` adversarial blocking & PII redaction**, and **`515.9ms` P95 latency**.
+- **Test & Build Suites**: `pytest` (`21/21`), `Jest` (`5/5` suites), live `uvicorn` E2E smoke test, `apps/web` build, and `apps/docs` build all pass. See [Benchmark & Verification Results](/verification-results).

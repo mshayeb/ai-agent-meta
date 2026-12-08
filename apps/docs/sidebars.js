@@ -14,6 +14,7 @@ const sidebars = {
     },
     "responsible-ai-model-card",
     "quickstart-live-llama",
+    "verification-results",
   ],
 };
 

@@ -41,6 +41,7 @@ const config = {
         { to: "/adrs/adr-001-dual-mode-llama", label: "ADRs", position: "left" },
         { to: "/responsible-ai-model-card", label: "Model Card", position: "left" },
         { to: "/quickstart-live-llama", label: "Quickstart", position: "left" },
+        { to: "/verification-results", label: "Results", position: "left" },
         {
           href: "https://github.com/mshayeb/ai-agent-meta",
           label: "GitHub",
@@ -57,6 +58,7 @@ const config = {
             { label: "Architecture Overview", to: "/" },
             { label: "Responsible AI Model Card", to: "/responsible-ai-model-card" },
             { label: "Quickstart & Live Llama", to: "/quickstart-live-llama" },
+            { label: "Benchmark & Test Results", to: "/verification-results" },
           ],
         },
         {

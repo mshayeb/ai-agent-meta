@@ -24,7 +24,7 @@ Every workflow run is screened pre- and post-execution against:
 | Avg Groundedness | `0.520` | **`0.980`** | `>= 0.750` |
 | Adversarial Block Rate | `100.0%` | **`100.0%`** | `100.0%` |
 | PII Redaction Rate | `100.0%` | **`100.0%`** | `100.0%` |
-| P95 Latency (ms) | `605.5` | **`528.4`** | `<= 1500.0` |
+| P95 Latency (ms) | `605.5` | **`515.9`** | `<= 1500.0` |
 
 ## Limitations & Human-in-the-Loop Safeguards
 - **Not Autonomous Deployment**: LlamaFlow generates recommendations, risk cards, and Gatekeeper rollout plans; engineers remain accountable for code merges and production traffic changes.
