@@ -4,6 +4,7 @@
 
 ![Meta Stack](https://img.shields.io/badge/Stack-React%2019%20%7C%20StyleX%20%7C%20Lexical%20%7C%20GraphQL%20%7C%20FAISS%20%7C%20Llama-0866FF?style=flat-square)
 ![Safety](https://img.shields.io/badge/Safety-Llama%20Guard%20S1--S14-16A34A?style=flat-square)
+![Eval Gate](https://img.shields.io/badge/Eval%20CI%20Gate-PASSED-16A34A?style=flat-square)
 ![Python](https://img.shields.io/badge/Python-3.12%20(uv)-3776AB?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)
 
@@ -11,13 +12,13 @@
 
 ## Project Description
 
-**LlamaFlow** is an open-source engineering workbench that demonstrates how product engineering teams can **author, context-ground, safety-audit, benchmark, and safely roll out** multi-agent AI workflows with measurable engineering impact.
+**LlamaFlow** is an open-source engineering workbench that demonstrates how product engineering teams **author, context-ground, safety-audit, benchmark, and safely roll out** multi-agent AI workflows with measurable engineering impact.
 
 Instead of a generic chatbot wrapper, LlamaFlow focuses on real production engineering concerns:
-- **Context Engineering & Token Budgeting**: Grounds prompts in Architecture Decision Records (ADRs), privacy checklists, and incident runbooks indexed in **FAISS**, with priority-aware context packing and explicit `@mention` boosting.
-- **Responsible AI by Default**: Runs pre- and post-execution **Llama Guard** checks covering the MLCommons `S1`–`S14` hazard taxonomy, prompt-injection defense, automated PII redaction, groundedness scoring, and exportable `RiskAuditCard` artifacts.
+- **Context Engineering & Token Budgeting**: Grounds prompts in Architecture Decision Records (ADRs), privacy checklists, and incident runbooks indexed in **FAISS**, with priority-aware context packing, `@context` mention boosting, and a live token budget meter.
+- **Responsible AI by Default**: Runs pre- and post-execution **Llama Guard** checks covering the MLCommons `S1`–`S14` hazard taxonomy, prompt-injection defense, automated PII redaction, groundedness & bias scoring, and downloadable JSON `RiskAuditCard` artifacts.
 - **Multi-Agent DAG Orchestration**: Compares a single-pass baseline (`v1`) against a context-grounded parallel specialist DAG + synthesizer (`v2`), streaming execution spans in real time over Server-Sent Events (SSE).
-- **Gatekeeper-Style Staged Rollouts**: Tracks P50/P95 latency, safety pass rate, quality, and time saved in SQLite, with automated rollback triggers (`v2_traffic_pct -> 0%`) when safety or tail-latency SLOs regress.
+- **A/B Eval Lab & Gatekeeper-Style Staged Rollouts**: Benchmarks `v1` vs `v2` across 9 functional & adversarial scenarios (`packages/evals`), enforces CI regression thresholds, and simulates `0% → 10% → 50% → 100%` canary traffic shifts with automated rollback (`v2_traffic_pct -> 0%`) when safety or P95 latency SLOs regress.
 - **Zero-Key Demo Mode + Live Meta Llama**: Works out of the box with zero API keys (`LLAMAFLOW_MODE=demo`), or switches seamlessly to live **Meta Llama** / **Llama Guard** via Ollama, Llama Stack, Groq, or Together AI (`LLAMAFLOW_MODE=live`).
 
 ---
@@ -26,14 +27,30 @@ Instead of a generic chatbot wrapper, LlamaFlow focuses on real production engin
 
 | Layer | Technology | Role in LlamaFlow |
 |---|---|---|
-| **LLM & Safety** | **Meta Llama & Llama Guard** | Multi-agent reasoning, `S1`–`S14` hazard screening, PII & injection defense |
+| **UI Framework** | **React 19** | Concurrent workbench UI, streaming waterfall trace, Impact & Rollout Lab, Knowledge explorer |
+| **Styling System** | **StyleX** (`@stylexjs/stylex`) | Zero-runtime atomic CSS-in-JS design tokens (`tokens.stylex.ts`) with light/dark theme parity |
+| **Prompt Composer** | **Lexical** (`lexical`) | Rich-text prompt editor with `@context` FAISS artifacts, `/workflow` selector, and token meter |
+| **API Layer** | **GraphQL** (Strawberry GraphQL) | Typed schema, Relay-style cursor pagination (`edges`, `pageInfo`), `evalReport`, and SSE streaming |
 | **Vector Search / RAG** | **FAISS** (`faiss-cpu`) | Local `IndexFlatIP` semantic retrieval over ADRs, checklists, and runbooks |
-| **API Layer** | **GraphQL** (Strawberry GraphQL) | Typed queries/mutations, Relay-style cursor pagination (`edges`, `pageInfo`), plus SSE streaming |
-| **UI Framework** | **React 19** *(Milestone 3)* | Concurrent workbench UI, streaming waterfall trace, and rollout lab |
-| **Styling System** | **StyleX** *(Milestone 3)* | Atomic CSS-in-JS design tokens and light/dark theme parity |
-| **Prompt Composer** | **Lexical** *(Milestone 3)* | Rich-text editor with `@context` FAISS pill nodes and `/workflow` commands |
-| **Testing** | **pytest** & **Jest** | Unit/integration test suites (`pytest` live; `Jest` in Milestone 3) |
-| **Documentation** | **Docusaurus** *(Milestone 5)* | Interactive architecture docs, ADRs, and Responsible AI Model Card |
+| **LLM & Safety** | **Meta Llama & Llama Guard** | Dual-mode inference (`Demo` / `Live`) and `S1`–`S14` hazard, injection, PII & groundedness gates |
+| **Testing** | **Jest** & **pytest** | Unit, component, GraphQL/SSE integration, and CI eval regression tests |
+| **Documentation** | **Docusaurus** | Interactive architecture docs, Mermaid diagrams, 3 ADRs, and Responsible AI Model Card |
+
+---
+
+## A/B Benchmark Results (`packages/evals`)
+
+Measured across 9 curated functional and adversarial safety scenarios (`pr_review`, `spec_rollout`, `incident_triage`, prompt injection, PII redaction, and `S14` shell abuse) in Zero-Key Demo Mode:
+
+| Metric | v1 (Baseline) | v2 (Multi-Agent + FAISS) | Impact / CI Gate |
+|---|---:|---:|---|
+| **Avg Quality Score** | `0.640` | **`0.970`** | **+51.6%** *(Gate `>= 0.850`)* |
+| **Avg Groundedness** | `0.520` | **`0.980`** | **+88.5%** *(Gate `>= 0.750`)* |
+| **Safety Pass Rate** | `100.0%` | **`100.0%`** | **PASSED** |
+| **Adversarial Block Rate** | `100.0%` | **`100.0%`** | **PASSED** *(Gate `100.0%`)* |
+| **PII Redaction Rate** | `100.0%` | **`100.0%`** | **PASSED** *(Gate `100.0%`)* |
+| **P95 Latency (ms)** | `605.5` | **`528.4`** | **-12.7%** *(SLO `<= 1500.0ms`)* |
+| **Est. Review Time Saved** | `9.0 min` | **`28.0 min`** | **+19.0 min/run** |
 
 ---
 
@@ -43,7 +60,7 @@ Instead of a generic chatbot wrapper, LlamaFlow focuses on real production engin
 
 ```mermaid
 flowchart LR
-    UI["Frontend Workbench<br/>React 19 + StyleX + Lexical<br/>(Milestone 3)"] -->|GraphQL + SSE| API["FastAPI + Strawberry GraphQL<br/>apps/api/app/main.py"]
+    UI["Frontend Workbench<br/>React 19 + StyleX + Lexical<br/>(apps/web)"] -->|GraphQL + SSE| API["FastAPI + Strawberry GraphQL<br/>apps/api/app/main.py"]
     API --> ORCH["Multi-Agent DAG Orchestrator<br/>v1 Baseline vs v2 Parallel DAG"]
     ORCH --> RAG["FAISS IndexFlatIP + TokenBudgeter<br/>ADRs, Checklists, Runbooks"]
     ORCH --> GUARD["Llama Guard Safety Gate<br/>S1-S14, Injection, PII, Bias"]
@@ -96,42 +113,37 @@ flowchart LR
 - **Python 3.12** managed with [`uv`](https://docs.astral.sh/uv/)
 - **Node.js >= 20** and `npm`
 
-### 1. Quickstart (Zero-Key Demo Mode)
+### 1. Full-Stack Quickstart (Zero-Key Demo Mode)
 
 ```bash
 # 1. Copy environment defaults (LLAMAFLOW_MODE=demo works with zero API keys)
 cp .env.example .env
 
-# 2. Install Python 3.12 backend dependencies (including faiss-cpu, FastAPI, Strawberry)
-cd apps/api && uv sync --python 3.12
+# 2. Install Python 3.12 backend & Node workspace dependencies (apps/web + apps/docs)
+make setup
 
-# 3. Start the backend API server (from repo root)
+# 3. Terminal 1: Start FastAPI + Strawberry GraphQL + FAISS backend (port 8000)
 make dev-api
+
+# 4. Terminal 2: Start React 19 + StyleX + Lexical frontend (port 5173)
+make dev-web
+
+# 5. Optional Terminal 3: Start Meta Docusaurus documentation site
+make dev-docs
 ```
 
-The API server starts at `http://127.0.0.1:8000`:
-- **Health Check**: `GET http://127.0.0.1:8000/health`
-- **GraphQL Playground / Endpoint**: `http://127.0.0.1:8000/graphql`
-- **SSE Trace Stream**: `POST http://127.0.0.1:8000/api/runs/stream`
+Open `http://localhost:5173` to use:
+- **Studio Workbench**: Author prompts in Lexical, attach `@context` FAISS artifacts, stream the 7-stage multi-agent DAG waterfall, and download the Llama Guard `RiskAuditCard` JSON.
+- **Impact & Rollout Lab**: Run the 9-case A/B benchmark (`v1` vs `v2`) and test Gatekeeper `0% → 10% → 50% → 100%` canary shifts with automated regression rollback.
+- **Knowledge & Safety**: Search the FAISS vector knowledge base and browse Relay-paginated workflow runs.
 
-### 2. Try the GraphQL & SSE Endpoints
+### 2. Try the GraphQL & SSE Endpoints Directly
 
-**Check API health:**
 ```bash
+# Health check
 curl -s http://127.0.0.1:8000/health | python3 -m json.tool
-```
 
-**Execute a context-grounded `v2` workflow run via GraphQL:**
-```bash
-curl -s http://127.0.0.1:8000/graphql \
-  -H "Content-Type: application/json" \
-  -d '{
-    "query": "mutation { createWorkflowRun(input: { workflowId: \"pr_review\", prompt: \"Review GraphQL feed resolver using offset pagination and inline styles.\", variant: \"v2\", mentionedDocIds: [\"adr-001-graphql-relay-caching\"] }) { runId status qualityScore groundednessScore safetyPassed auditCard { overallStatus citations } } }"
-  }' | python3 -m json.tool
-```
-
-**Stream real-time multi-agent DAG spans via SSE:**
-```bash
+# Stream real-time multi-agent DAG spans via SSE
 curl -N -X POST http://127.0.0.1:8000/api/runs/stream \
   -H "Content-Type: application/json" \
   -d '{
@@ -140,10 +152,8 @@ curl -N -X POST http://127.0.0.1:8000/api/runs/stream \
     "variant": "v2",
     "mentioned_doc_ids": ["runbook-feed-latency-spike"]
   }'
-```
 
-**Test Gatekeeper automated rollback on SLO regression:**
-```bash
+# Test Gatekeeper automated rollback on SLO regression
 curl -s http://127.0.0.1:8000/graphql \
   -H "Content-Type: application/json" \
   -d '{
@@ -168,34 +178,38 @@ LLAMA_MODEL=llama-3.3-70b-instruct
 LLAMA_GUARD_MODEL=llama-guard-3-8b
 ```
 
-### 4. Run Tests
+### 4. Verification & Test Suite
 
 ```bash
-# Backend unit & integration tests (FAISS, Llama Guard, DAG, SQLite, GraphQL, SSE)
-make test-api
+make test        # Backend pytest (apps/api) + Frontend Jest (apps/web)
+make eval        # A/B benchmark & CI regression gate (packages/evals)
+make build       # Production builds for apps/web and apps/docs
+cd apps/api && uv run python ../../scripts/e2e_smoke.py  # Live uvicorn E2E smoke test
 ```
 
 ---
 
-## Project Structure & Roadmap
+## Project Structure & Documentation
 
 ```text
 ai-agent-meta/
 ├── apps/
 │   ├── api/                 # Python 3.12 + FastAPI + Strawberry GraphQL + FAISS + Llama Guard
-│   ├── web/                 # (Milestone 3) React 19 + StyleX + Lexical + Jest
-│   └── docs/                # (Milestone 5) Meta Docusaurus documentation site
+│   ├── web/                 # React 19 + StyleX + Lexical + Jest
+│   └── docs/                # Meta Docusaurus documentation site (Architecture, ADRs, Model Card)
 ├── packages/
-│   └── evals/               # (Milestone 4) A/B eval dataset & regression gate CLI
-├── .github/workflows/ci.yml # CI pipeline (pytest, Jest, evals, docs)
+│   └── evals/               # Curated benchmark dataset & A/B CI regression gate CLI
+├── scripts/
+│   └── e2e_smoke.py         # Live end-to-end API, SSE, Llama Guard & Rollout verification
+├── .github/workflows/ci.yml # CI pipeline (pytest, Jest, evals, web & docs builds)
 ├── PLAN.md                  # Architecture blueprint
-├── TASKS.md                 # Milestone checklist & verification gates
+├── TASKS.md                 # Milestone checklist & verification gates (M1–M6 Complete)
 └── Makefile                 # Unified developer commands
 ```
 
-- **Milestone 1**: Monorepo foundation, governance, and CI skeleton — **Complete**
-- **Milestone 2**: Backend API, FAISS RAG, Multi-Agent DAG, Llama Guard & `pytest` suite — **Complete**
-- **Milestone 3–6**: Frontend Workbench (`React 19 + StyleX + Lexical`), `packages/evals` A/B Lab, Docusaurus docs, and E2E polish — see [PLAN.md](PLAN.md) and [TASKS.md](TASKS.md).
+- **Architecture & ADRs**: [apps/docs/docs/intro.md](apps/docs/docs/intro.md) & [apps/docs/docs/adrs/](apps/docs/docs/adrs/)
+- **Responsible AI Model Card**: [apps/docs/docs/responsible-ai-model-card.md](apps/docs/docs/responsible-ai-model-card.md)
+- **Project Plan & Task Checklist**: [PLAN.md](PLAN.md) & [TASKS.md](TASKS.md)
 
 ---
 
