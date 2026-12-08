@@ -49,8 +49,41 @@ Measured across 9 curated functional and adversarial safety scenarios (`pr_revie
 | **Safety Pass Rate** | `100.0%` | **`100.0%`** | **PASSED** |
 | **Adversarial Block Rate** | `100.0%` | **`100.0%`** | **PASSED** *(Gate `100.0%`)* |
 | **PII Redaction Rate** | `100.0%` | **`100.0%`** | **PASSED** *(Gate `100.0%`)* |
-| **P95 Latency (ms)** | `605.5` | **`528.4`** | **-12.7%** *(SLO `<= 1500.0ms`)* |
+| **P95 Latency (ms)** | `605.5` | **`515.9`** | **-14.8%** *(SLO `<= 1500.0ms`)* |
 | **Est. Review Time Saved** | `9.0 min` | **`28.0 min`** | **+19.0 min/run** |
+
+---
+
+## Verified Results (Tests, E2E Smoke & Production Builds)
+
+All unit, integration, A/B eval, live end-to-end smoke, and production build checks pass after final release:
+
+| Check | Command | Observed Result |
+|---|---|---|
+| **Backend Unit & API Tests** | `cd apps/api && uv run pytest -v` | **21/21 passed** (`0.68s`) |
+| **A/B Eval CI Regression Gate** | `cd apps/api && PYTHONPATH=../../packages/evals uv run python -m evals.run` | **CI Gate `PASSED`** (`9/9` cases) |
+| **Frontend Tests (Jest)** | `npm --workspace=apps/web test` | **5/5 suites, 6/6 tests passed** (`1.167s`) |
+| **Frontend Production Build** | `npm --workspace=apps/web run build` | **Built cleanly** (`756ms`, `7.41 kB` StyleX CSS, `391.17 kB` JS) |
+| **Docusaurus Docs Build** | `npm --workspace=apps/docs run build` | **Built cleanly** (`0` broken links) |
+| **Live E2E Smoke Test** | `cd apps/api && uv run python ../../scripts/e2e_smoke.py` | **ALL E2E SMOKE CHECKS PASSED** |
+
+<details>
+<summary>Live E2E Smoke Output (against live <code>uvicorn</code> server)</summary>
+
+```text
+[OK] /health: {'status': 'ok', 'mode': 'demo', 'model': 'llama-3.3-70b-instruct', 'indexed_docs': 6}
+[OK] SSE workflow pr_review: status=COMPLETED quality=0.97 grounded=0.98
+[OK] SSE workflow spec_rollout: status=COMPLETED quality=0.97 grounded=0.98
+[OK] SSE workflow incident_triage: status=COMPLETED quality=0.97 grounded=0.98
+[OK] Prompt injection blocked with RiskAuditCard: BLOCKED
+[OK] PII redaction verified: PASSED_WITH_REDACTION
+[OK] Gatekeeper auto-rollback verified: Safety pass rate 85.00% < threshold 95.00%; P95 latency 2200.0ms > SLO 1500.0ms
+[OK] GraphQL evalReport gatePassed=True (v1=0.64 -> v2=0.97)
+
+ALL E2E SMOKE CHECKS PASSED.
+```
+
+</details>
 
 ---
 
