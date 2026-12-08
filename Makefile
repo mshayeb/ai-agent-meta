@@ -37,7 +37,7 @@ test-web:
 test: test-api test-web
 
 eval:
-	cd apps/api && uv run python -m evals.run
+	cd apps/api && PYTHONPATH=../../packages/evals uv run python -m evals.run
 
 build-web:
 	npm --workspace=apps/web run build

@@ -55,6 +55,7 @@ jobs:
         working-directory: apps/api
         env:
           LLAMAFLOW_MODE: demo
+          PYTHONPATH: ../../packages/evals
         run: uv run python -m evals.run
 
   docs-build:

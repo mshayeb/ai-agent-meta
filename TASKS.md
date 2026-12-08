@@ -63,44 +63,44 @@
 
 ## Milestone 3: Frontend Workbench — React 19 + StyleX + Lexical (`apps/web`)
 
-- [ ] **3.1 Vite + React 19 + StyleX + Jest Toolchain**
+- [x] **3.1 Vite + React 19 + StyleX + Jest Toolchain**
   - Scaffold `apps/web` with Vite, React 19, TypeScript, `@stylexjs/stylex` (and Vite StyleX plugin/Babel setup), GraphQL fetch client, and Jest + `@testing-library/react`.
-- [ ] **3.2 Meta-Inspired StyleX Design System & App Shell**
+- [x] **3.2 Meta-Inspired StyleX Design System & App Shell**
   - Define StyleX design tokens (`tokens.stylex.ts`) for colors, spacing, typography, elevation, and dark/light theme support.
   - Build responsive application shell with navigation across **Studio (Workbench)**, **Impact & Rollout Lab**, and **Knowledge & Safety Audit** views, plus a live `Demo / Live Llama` mode indicator.
-- [ ] **3.3 Lexical Prompt & Context Composer**
+- [x] **3.3 Lexical Prompt & Context Composer**
   - Build extensible **Lexical** editor component with:
     - Custom `@context` pill node + autocomplete popover backed by live GraphQL/FAISS search.
     - `/workflow` slash command menu to switch between *PR & Architecture Review*, *Spec Risk & Rollout Planner*, and *Incident Root-Cause Triage*, plus quick-load sample briefs.
     - Live **Token Budget Meter** showing prompt tokens vs retrieved FAISS context tokens vs remaining budget.
-- [ ] **3.4 Agent Execution Waterfall & Trace Viewer**
+- [x] **3.4 Agent Execution Waterfall & Trace Viewer**
   - Subscribe to SSE run events and render a real-time execution waterfall showing each DAG stage, parallel specialist spans, latency (ms), token usage, and structured markdown/citation outputs.
-- [ ] **3.5 Responsible AI Audit Panel**
+- [x] **3.5 Responsible AI Audit Panel**
   - Display pre/post **Llama Guard** verdicts, MLCommons S1–S14 status badges, PII/prompt-injection flags, groundedness & bias scores, and a **Download Risk Audit Card (JSON/Markdown)** button.
-- [ ] **3.6 Frontend Test Suite (`Jest`)**
+- [x] **3.6 Frontend Test Suite (`Jest`)**
   - Write Jest + React Testing Library tests covering StyleX component rendering, Lexical `@context` / `/workflow` interactions, Token Budget Meter calculations, Execution Waterfall trace rendering, and Safety Audit Panel blocked/passed states.
 
 **Milestone 3 Verification Gate**
-- [ ] `npm test` (Jest) in `apps/web` passes 100%.
-- [ ] `npm run build` in `apps/web` succeeds cleanly with zero TypeScript or StyleX compilation errors.
+- [x] `npm test` (Jest) in `apps/web` passes 100%.
+- [x] `npm run build` in `apps/web` succeeds cleanly with zero TypeScript or StyleX compilation errors.
 
 ---
 
 ## Milestone 4: A/B Eval Lab, Benchmarks & Gatekeeper Rollouts (`packages/evals` + UI)
 
-- [ ] **4.1 Curated Benchmark Suite (`packages/evals`)**
+- [x] **4.1 Curated Benchmark Suite (`packages/evals`)**
   - Create benchmark cases covering all 3 Product Engineering workflows, plus adversarial prompt-injection, PII leakage, and bias edge cases.
-- [ ] **4.2 Python Eval Runner & Regression Gate**
+- [x] **4.2 Python Eval Runner & Regression Gate**
   - Build CLI runner (`uv run python -m evals.run`) that executes `v1` vs `v2` across the benchmark dataset, scores Quality, Groundedness, Safety Pass Rate, P95 Latency, Token Cost, and Est. Time Saved, exports JSON + Markdown reports, and exits non-zero if regression thresholds fail.
-- [ ] **4.3 Impact & Rollout Lab UI (`apps/web`)**
+- [x] **4.3 Impact & Rollout Lab UI (`apps/web`)**
   - Build side-by-side `v1` vs `v2` benchmark comparison cards and SVG/HTML metric charts in StyleX.
   - Build interactive **Gatekeeper Staged Rollout Controller**: `0% → 10% → 50% → 100%` canary slider, live telemetry breakdown, and a **"Simulate Regression"** test button demonstrating automatic rollback to `v1`.
-- [ ] **4.4 Eval & Rollout Tests**
+- [x] **4.4 Eval & Rollout Tests**
   - Add `pytest` coverage for eval scoring/regression gates and `Jest` coverage for the Impact & Rollout Lab UI.
 
 **Milestone 4 Verification Gate**
-- [ ] Eval CLI executes cleanly and passes all quality & safety thresholds.
-- [ ] `pytest` and `Jest` suites pass after integrating the Impact & Rollout Lab.
+- [x] Eval CLI executes cleanly and passes all quality & safety thresholds.
+- [x] `pytest` and `Jest` suites pass after integrating the Impact & Rollout Lab.
 
 ---
 

@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import sys
+from pathlib import Path
 from typing import Literal
 
 import strawberry
@@ -26,6 +27,12 @@ from app.models import (
 )
 from app.rag import FaissKnowledgeStore
 from app.storage import Storage
+
+_EVALS_DIR = Path(__file__).resolve().parents[4] / "packages" / "evals"
+if str(_EVALS_DIR) not in sys.path:
+    sys.path.append(str(_EVALS_DIR))
+
+from evals.runner import CaseEvalResult, EvalReport, VariantMetrics, run_ab_eval  # noqa: E402
 
 
 class GraphQLContext(BaseContext):
@@ -325,6 +332,70 @@ class TelemetrySummaryType:
         return cls(**summary.model_dump())
 
 
+@strawberry.type
+class VariantMetricsType:
+    variant: str
+    total_cases: int
+    functional_cases: int
+    avg_quality_score: float
+    avg_groundedness_score: float
+    safety_pass_rate: float
+    adversarial_block_rate: float
+    pii_redaction_rate: float
+    p95_latency_ms: float
+    avg_tokens: float
+    total_cost_usd: float
+    avg_time_saved_minutes: float
+
+    @classmethod
+    def from_model(cls, item: VariantMetrics) -> VariantMetricsType:
+        return cls(**item.model_dump())
+
+
+@strawberry.type
+class CaseEvalResultType:
+    case_id: str
+    workflow_id: str
+    category: str
+    expected_blocked: bool
+    expected_pii_redacted: bool
+    v1_status: str
+    v2_status: str
+    v1_quality: float
+    v2_quality: float
+    v1_groundedness: float
+    v2_groundedness: float
+    v2_latency_ms: float
+    v2_pii_redacted: bool
+
+    @classmethod
+    def from_model(cls, item: CaseEvalResult) -> CaseEvalResultType:
+        return cls(**item.model_dump())
+
+
+@strawberry.type
+class EvalReportType:
+    generated_at: str
+    mode: str
+    v1: VariantMetricsType
+    v2: VariantMetricsType
+    gate_passed: bool
+    gate_failures: list[str]
+    cases: list[CaseEvalResultType]
+
+    @classmethod
+    def from_model(cls, report: EvalReport) -> EvalReportType:
+        return cls(
+            generated_at=report.generated_at,
+            mode=report.mode,
+            v1=VariantMetricsType.from_model(report.v1),
+            v2=VariantMetricsType.from_model(report.v2),
+            gate_passed=report.gate_passed,
+            gate_failures=report.gate_failures,
+            cases=[CaseEvalResultType.from_model(c) for c in report.cases],
+        )
+
+
 @strawberry.input
 class CreateWorkflowRunInput:
     workflow_id: str
@@ -419,6 +490,11 @@ class Query:
         return TelemetrySummaryType.from_model(
             info.context.storage.get_telemetry_summary(workflow_id)
         )
+
+    @strawberry.field
+    async def eval_report(self) -> EvalReportType:
+        report = await run_ab_eval()
+        return EvalReportType.from_model(report)
 
 
 @strawberry.type
