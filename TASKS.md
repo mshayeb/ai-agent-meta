@@ -106,9 +106,9 @@
 
 ## Milestone 5: Meta Docusaurus Documentation Site (`apps/docs`)
 
-- [ ] **5.1 Docusaurus Initialization**
+- [x] **5.1 Docusaurus Initialization**
   - Scaffold `apps/docs` using `@docusaurus/core` + `@docusaurus/preset-classic` + `@docusaurus/theme-mermaid`.
-- [ ] **5.2 Technical Documentation & ADRs**
+- [x] **5.2 Technical Documentation & ADRs**
   - **Architecture Overview**: System diagrams, GraphQL + SSE flow, and Meta OSS stack rationale.
   - **ADR-001**: Dual-Mode Meta Llama Provider (Zero-Key Demo Mode vs OpenAI-Compatible Live Inference).
   - **ADR-002**: Local FAISS Vector Retrieval & Deterministic Token Budgeter.
@@ -117,7 +117,7 @@
   - **Quickstart & Live Llama Guide**: Running with Demo Mode, Ollama, Llama Stack, Groq, and Together AI.
 
 **Milestone 5 Verification Gate**
-- [ ] `npm run build` in `apps/docs` completes with zero errors and zero broken links.
+- [x] `npm run build` in `apps/docs` completes with zero errors and zero broken links.
 
 ---
 
